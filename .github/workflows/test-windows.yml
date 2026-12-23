@@ -39,9 +39,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha, '') }} # checkout pull request HEAD if PR triggered this job
-          submodules: recursive
+          submodules: true
           fetch-depth: 0 # allows for tags access
           persist-credentials: false
+
+      - name: Initialize crash-handler submodules
+        if: matrix.skip-crashpad == false
+        run: git -C tools/crash-handler submodule update --init --depth 1 lib/crashpad lib/magic_enum
 
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
