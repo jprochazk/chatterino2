@@ -22,12 +22,6 @@ jobs:
           ref: ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha, '') }} # checkout pull request HEAD if PR triggered this job
           persist-credentials: false
 
-      - name: apt-get update
-        run: sudo apt-get update
-
-      - name: Install clang-format
-        run: sudo apt-get -y install dos2unix
-
         # Check available clang-format versions here:
         # https://pypi.org/project/clang-format/#history
       - name: Check formatting

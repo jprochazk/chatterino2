@@ -23,12 +23,19 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
 
-      - name: run dos2unix
+      - name: Strip CRLF and UTF-8 BOM
         run: |
-          sudo apt-get update
-          sudo apt-get install -y dos2unix
-          shopt -s globstar
-          dos2unix **/*.hpp **/*.cpp
+          python3 - << 'EOF'
+          from pathlib import Path
+          for pattern in ("**/*.hpp", "**/*.cpp"):
+              for path in Path(".").glob(pattern):
+                  if not path.is_file():
+                      continue
+                  data = path.read_bytes()
+                  updated = data.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")
+                  if updated != data:
+                      path.write_bytes(updated)
+          EOF
       - name: Check formatting with Prettier
         run: |
           npx prettier@3.8.1 --write .
