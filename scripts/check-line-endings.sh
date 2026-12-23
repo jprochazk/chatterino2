@@ -6,21 +6,25 @@
 
 set -eu
 
-fail="0"
+python3 - << 'EOF'
+import sys
+from pathlib import Path
 
-dos2unix --version
+failed = False
+for path in sorted(Path("src").rglob("*")):
+    if not path.is_file() or path.suffix.lower() not in {".hpp", ".cpp"}:
+        continue
+    count = path.read_bytes().count(b"\r\n")
+    if count > 0:
+        print(
+            f"File '{path}' contains {count} DOS line-endings, it should only be using unix line-endings!",
+            file=sys.stderr,
+        )
+        failed = True
 
-while read -r file; do
-    num_dos_line_endings=$(dos2unix -id "$file" | awk '/[0-9]+/{print $(NF-1)}')
-    if [ "$num_dos_line_endings" -gt "0" ]; then
-        >&2 echo "File '$file' contains $num_dos_line_endings DOS line-endings, it should only be using unix line-endings!"
-        fail="1"
-    fi
-done < <(find src/ -type f \( -iname "*.hpp" -o -iname "*.cpp" \))
+if failed:
+    print("At least one file is not using unix line-endings - check the output above", file=sys.stderr)
+    sys.exit(1)
 
-if [ "$fail" = "1" ]; then
-    >&2 echo "At least one file is not using unix line-endings - check the output above"
-    exit 1
-fi
-
->&2 echo "Every file seems to be using unix line-endings. Good job!"
+print("Every file seems to be using unix line-endings. Good job!", file=sys.stderr)
+EOF
