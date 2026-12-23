@@ -277,7 +277,7 @@ jobs:
               ..
           ninja
 
-      - name: Build crashpad (Windows)
+      - name: Prepare crashpad (Windows)
         if: startsWith(matrix.os, 'windows') && !matrix.skip-crashpad
         shell: pwsh
         run: |
