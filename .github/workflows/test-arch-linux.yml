@@ -13,6 +13,7 @@ on:
 env:
   TWITCH_PUBSUB_SERVER_TAG: v1.0.12
   HTTPBOX_TAG: v0.2.1
+  CCACHE_SLOPPINESS: pch_defines,time_macros
 
 concurrency:
   group: test-arch-linux-${{ github.ref }}
@@ -28,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo pacman -Syu --noconfirm
-          sudo pacman -S --noconfirm qt6-base qt6-tools boost-libs qt6-imageformats qtkeychain-qt6 qt6-svg libnotify git boost cmake benchmark
+          sudo pacman -S --noconfirm qt6-base qt6-tools boost-libs qt6-imageformats qtkeychain-qt6 qt6-svg libnotify git boost cmake benchmark ccache
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +54,16 @@ jobs:
           tar -xzf pubsub-server.tar.gz -C pubsub-server-test
           cd pubsub-server-test
           cd ..
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          variant: ccache
+          max-size: 500M
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+          key: ccache-test-arch-linux
+          restore-keys: |
+            ccache-test-arch-linux
 
       - name: Configure
         run: |
