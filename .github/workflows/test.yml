@@ -13,6 +13,7 @@ on:
 env:
   TWITCH_PUBSUB_SERVER_TAG: v1.0.12
   HTTPBOX_TAG: v0.2.1
+  CCACHE_SLOPPINESS: pch_defines,time_macros
 
 concurrency:
   group: test-ubuntu-${{ github.ref }}
@@ -46,6 +47,17 @@ jobs:
           tar -xJf httpbox.tar.xz
           mv ./httpbox-x86_64-unknown-linux-gnu/httpbox /usr/local/bin
         working-directory: /tmp
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          variant: ccache
+          install: binary
+          max-size: 500M
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+          key: ccache-test-ubuntu-26.04
+          restore-keys: |
+            ccache-test-ubuntu-26.04
 
       - name: Build (Ubuntu)
         run: |

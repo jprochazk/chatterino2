@@ -111,6 +111,17 @@ jobs:
             exit 1
           fi
 
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          variant: ccache
+          install: binary
+          max-size: 400M
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+          key: ccache-build-${{ matrix.os }}-plugins-${{ matrix.plugins }}
+          restore-keys: |
+            ccache-build-${{ matrix.os }}-plugins-${{ matrix.plugins }}
+
       - name: Build
         run: |
           mkdir build
@@ -340,6 +351,17 @@ jobs:
           # brew install openssl rapidjson p7zip create-dmg cmake tree boost hunspell
           brew install openssl rapidjson p7zip create-dmg tree boost hunspell
         shell: bash
+
+      - name: Setup ccache (MacOS)
+        if: startsWith(matrix.os, 'macos')
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          variant: ccache
+          max-size: 400M
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+          key: ccache-build-${{ matrix.os }}-${{ matrix.qt-version }}
+          restore-keys: |
+            ccache-build-${{ matrix.os }}-${{ matrix.qt-version }}
 
       - name: Build (MacOS)
         if: startsWith(matrix.os, 'macos')
