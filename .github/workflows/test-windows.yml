@@ -60,10 +60,32 @@ jobs:
       - name: Enable Developer Command Prompt
         uses: Chatterino/msvc-dev-cmd@24444121cb2805a7adbd23d0f4455d0916af896b # v2.0.7
 
+      - name: Restore LLVM cache
+        id: llvm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/AppData/Local/Programs/llvm-*
+          key: ${{ runner.os }}-llvm-${{ env.LLVM_VERSION }}
+
       - name: Setup LLVM
+        if: steps.llvm-cache.outputs.cache-hit != 'true'
         uses: ZhongRuoyu/setup-llvm@eea6238baf53d41c1615923680d7a738da584318 # v0.2.0
         with:
           llvm-version: ${{ env.LLVM_VERSION }}
+
+      - name: Add cached LLVM to PATH
+        if: steps.llvm-cache.outputs.cache-hit == 'true'
+        run: |
+          $llvmDir = (Get-Item "$Env:LOCALAPPDATA\Programs\llvm-$Env:LLVM_VERSION*")[0].FullName
+          "$llvmDir\bin" >> "$Env:GITHUB_PATH"
+          "LLVM_PATH=$llvmDir" >> "$Env:GITHUB_ENV"
+
+      - name: Save LLVM cache
+        if: steps.llvm-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/AppData/Local/Programs/llvm-*
+          key: ${{ steps.llvm-cache.outputs.cache-primary-key }}
 
       - name: Setup sccache
         # sccache v0.7.4
