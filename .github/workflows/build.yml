@@ -325,9 +325,11 @@ jobs:
       # MACOS
       - name: Install dependencies (MacOS)
         if: startsWith(matrix.os, 'macos')
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         run: |
-          # brew install openssl rapidjson p7zip create-dmg cmake tree boost hunspell
-          brew install openssl rapidjson p7zip create-dmg tree boost hunspell
+          brew install openssl rapidjson boost hunspell
         shell: bash
 
       - name: Build (MacOS)

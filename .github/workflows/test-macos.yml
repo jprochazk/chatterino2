@@ -49,8 +49,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # brew install openssl rapidjson p7zip create-dmg cmake boost hunspell
-          brew install openssl rapidjson p7zip create-dmg boost hunspell
+          brew install openssl rapidjson boost hunspell
 
       - name: Install httpbox
         run: |
