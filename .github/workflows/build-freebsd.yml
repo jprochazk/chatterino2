@@ -32,7 +32,6 @@ jobs:
         with:
           ref: ${{ case(github.event_name == 'pull_request', github.event.pull_request.head.sha, '') }} # checkout pull request HEAD if PR triggered this job
           submodules: true
-          fetch-depth: 0 # allows for tags access
           persist-credentials: false
 
       - name: Get memory
